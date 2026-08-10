@@ -5,7 +5,7 @@ from typing import Annotated
 import typer
 
 import drm.airflow.registration  # noqa: F401
-from drm.commands import login, measure
+from drm.commands import login, logout, measure
 from drm.core.errors import DrmError
 
 app = typer.Typer(
@@ -15,6 +15,7 @@ app = typer.Typer(
 )
 
 app.command()(login.login)
+app.command()(logout.logout)
 app.command()(measure.measure)
 
 

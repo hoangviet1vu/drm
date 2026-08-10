@@ -40,9 +40,11 @@ class Airflow3AuthClient:
 
         if response.status_code in (_HTTP_OK, _HTTP_CREATED):
             body = response.json_body or {}
+            raw_expires = body.get("expires_at")
+            expires_at = str(raw_expires) if raw_expires is not None else None
             return AuthResult(
                 token=str(body.get("access_token", "")),
-                expires_at=body.get("expires_at"),  # None if not present
+                expires_at=expires_at,
             )
 
         if response.status_code == _HTTP_UNAUTHORIZED:

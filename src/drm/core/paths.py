@@ -9,7 +9,10 @@ import stat
 import sys
 import tempfile
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
+
+from drm.core.errors import LogoutError
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +22,13 @@ class TokenData:
     token: str
     server: str
     expires_at: str | None = None  # ISO 8601 or None if not provided
+
+
+class TokenDeleteResult(Enum):
+    """Outcome of a token deletion attempt."""
+
+    DELETED = "deleted"
+    NOT_FOUND = "not_found"
 
 
 def get_token_path() -> Path:
@@ -158,3 +168,22 @@ def load_token() -> TokenData | None:
         return None
 
     return _parse_token_file(token_path)
+
+
+def delete_token() -> TokenDeleteResult:
+    """Delete the persisted token file without reading its contents.
+
+    Return TokenDeleteResult.DELETED on success, TokenDeleteResult.NOT_FOUND
+    if no token file exists. Raise LogoutError on filesystem failure.
+    """
+    token_path = get_token_path()
+
+    if not token_path.exists():
+        return TokenDeleteResult.NOT_FOUND
+
+    try:
+        token_path.unlink()
+    except OSError as exc:
+        raise LogoutError(path=token_path, reason=str(exc)) from exc
+
+    return TokenDeleteResult.DELETED

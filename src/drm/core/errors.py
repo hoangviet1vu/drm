@@ -1,5 +1,7 @@
 """Base exception hierarchy for user-facing errors."""
 
+from pathlib import Path
+
 
 class DrmError(Exception):
     """Base class for all errors surfaced to the CLI user."""
@@ -63,3 +65,15 @@ class ConnectionNotFoundError(DrmError):
 
 class ConnectionFilePermissionError(DrmError):
     """Connections file has unsafe permissions (group/world bits set or wrong owner)."""
+
+
+# --- Logout errors ---
+
+
+class LogoutError(DrmError):
+    """Token file could not be deleted due to a filesystem error."""
+
+    def __init__(self, path: Path, reason: str) -> None:
+        self.path = path
+        self.reason = reason
+        super().__init__(f"Could not remove token file {path}: {reason}")

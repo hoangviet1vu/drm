@@ -76,6 +76,12 @@ Airflow UI under **Browse → DAG Runs**, or in the URL when viewing a run.
 
 ## Commands
 
+| Command | Purpose |
+|---|---|
+| `drm login` | Authenticate and cache an access token for later use |
+| `drm logout` | Remove the cached token to end the session |
+| `drm measure` | Fetch task instances for a DAG run and write a report |
+
 ### `drm login`
 
 Exchange your Airflow credentials for an access token and cache it locally.
@@ -101,6 +107,25 @@ drm login -u "$AIRFLOW_USER" -p "$AIRFLOW_PASSWORD"
 
 The token is cached until it expires. Re-run `drm login` when it does — `drm`
 does not store your password and cannot refresh silently.
+
+### `drm logout`
+
+Remove the cached authentication token to end your session.
+
+```
+drm logout
+```
+
+The command accepts no arguments or options.
+
+- On success: prints `Logged out — token removed.` and exits with code 0.
+- If no active session exists (no token file): prints `No active session.` and
+  exits with code 0.
+
+On Windows, `drm logout` is the recommended way to clear a token. Unlike Linux,
+Windows has no per-user runtime directory that the OS clears at session end, so
+the token file persists until it expires. Running `drm logout` removes it
+immediately without needing to locate `%LOCALAPPDATA%\drm\token.json` by hand.
 
 ### `drm measure`
 
@@ -281,11 +306,11 @@ The file is created with mode `0600` and `drm` refuses to read it if the
 permissions or ownership have been loosened. Your password is never written to
 disk.
 
-To clear a token, delete that file.
+To clear a token, run `drm logout`.
 
 > **Windows note:** unlike Linux, Windows has no per-user directory that the OS
-> clears at logout. The token file persists until it expires. Delete it
-> manually if you are on a shared machine.
+> clears at logout. The token file persists until it expires. Run `drm logout`
+> to remove it immediately.
 
 ---
 
